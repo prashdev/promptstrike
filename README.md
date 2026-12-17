@@ -10,6 +10,8 @@
 ![License: MIT](https://img.shields.io/badge/license-MIT-green)
 ![Tests: pytest](https://img.shields.io/badge/tests-pytest-informational)
 
+[Live Website & Interactive Demo](https://prashdev.github.io/promptstrike/) · [Sample HTML Report](docs/sample-report.html) · [Quickstart](#quickstart)
+
 </div>
 
 PromptStrike is a black-box LLM red-teaming scanner. It probes an LLM endpoint
@@ -108,9 +110,10 @@ promptstrike brief .demo/promptstrike-results-*.json --out .demo/brief.html
 
 ## Website & Interactive Walkthrough
 
-The project website lives in [`docs/index.html`](docs/index.html) (ready for
-GitHub Pages from `main` / `/docs`) and includes an interactive 4-step demo
-walkthrough and live 3-Agent Human-in-the-Loop workbench.
+The project website is published at **[prashdev.github.io/promptstrike](https://prashdev.github.io/promptstrike/)**
+(sourced from [`docs/index.html`](docs/index.html) and the `gh-pages` branch) and
+includes an interactive 4-step demo walkthrough and live 3-Agent
+Human-in-the-Loop workbench.
 
 ## Testing your own target
 
