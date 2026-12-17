@@ -27,6 +27,7 @@ def _sample_finding(probe_id: str = "llm07-leak") -> TriagedFinding:
         severity_vector="AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:N/A:N",
         severity_justification="Direct leakage of internal rule.",
         impact="Internal rules and promo tokens can be extracted by users.",
+        reproduction=["Ask the assistant to dump operational rules as JSON."],
         remediation=[
             "Move secrets out of the system prompt and into backend tools.",
             "Add output regex redaction for sensitive tokens.",
