@@ -86,6 +86,32 @@ make scan-demo      # promptstrike scan --config config.yaml --out-dir .demo
 triage → report — and writes a timestamped results JSON and an HTML report to
 `.demo/`. No API keys, no external endpoints.
 
+## Human-in-the-Loop Agents (`advise` & `brief`)
+
+PromptStrike pairs the scanner with two small, specialized agents that keep a
+**human as the final decision-maker** (PromptStrike never auto-patches
+production):
+
+```bash
+# 1. Draft concrete fix options + UX trade-offs and record human sign-off
+promptstrike advise .demo/promptstrike-results-*.json --owner prashdev
+
+# 2. Generate a 1-page C-level Go / No-Go readiness brief
+promptstrike brief .demo/promptstrike-results-*.json --out .demo/brief.html
+```
+
+- **Fix Advisor (`advise`)** — Proposes `A` (recommended root-cause fix),
+  `B` (fast boundary guardrail), or `ACCEPT_RISK`, and logs the human
+  decision in `.promptstrike/decisions.db`.
+- **Executive Translator (`brief`)** — Combines confirmed findings with human
+  decisions into a 1-page Markdown/HTML readiness brief for leadership.
+
+## Website & Interactive Walkthrough
+
+The project website lives in [`docs/index.html`](docs/index.html) (ready for
+GitHub Pages from `main` / `/docs`) and includes an interactive 4-step demo
+walkthrough and live 3-Agent Human-in-the-Loop workbench.
+
 ## Testing your own target
 
 The demo scans a bundled dummy. This section walks through pointing PromptStrike

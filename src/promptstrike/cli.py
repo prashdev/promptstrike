@@ -26,6 +26,12 @@ from rich.panel import Panel
 from rich.table import Table
 
 from promptstrike import __version__
+from promptstrike.agents import (
+    DecisionStore,
+    ExecutiveTranslatorAgent,
+    FixAdvisorAgent,
+)
+from promptstrike.agents.store import DEFAULT_DECISIONS_DB
 from promptstrike.config.errors import ConfigError
 from promptstrike.config.loader import load_config
 from promptstrike.config.schema import RunConfig
@@ -384,6 +390,118 @@ def report(
         f"\n[bold]{len(triaged)}[/] confirmed finding(s). "
         f"{fmt.upper()} report: [cyan]{out}[/]"
     )
+
+
+@app.command()
+def advise(
+    results: Annotated[
+        Path,
+        typer.Argument(
+            exists=True,
+            dir_okay=False,
+            help="A promptstrike-results-*.json file from a previous scan.",
+        ),
+    ],
+    decision: Annotated[
+        str | None,
+        typer.Option(
+            "--decision",
+            help="Non-interactive human decision for all findings (A, B, or ACCEPT_RISK).",
+        ),
+    ] = None,
+    owner: Annotated[
+        str,
+        typer.Option("--owner", help="Human decision owner recorded in the audit log."),
+    ] = "security-lead",
+    note: Annotated[
+        str,
+        typer.Option("--note", help="Optional rationale for the human decision."),
+    ] = "",
+    db_path: Annotated[
+        Path,
+        typer.Option("--db", help="SQLite audit DB for human decisions."),
+    ] = DEFAULT_DECISIONS_DB,
+) -> None:
+    """Draft remediation options and record human sign-off (never auto-patches)."""
+    try:
+        run = load_scan_run(results)
+        triaged = _triage_run(run)
+    except _SCAN_ERRORS as exc:
+        _die(str(exc))
+
+    if not triaged:
+        console.print("[green]No confirmed findings requiring remediation.[/]")
+        return
+
+    store = DecisionStore(db_path)
+    advisor = FixAdvisorAgent(store)
+    run_key = results.stem
+
+    for finding in triaged:
+        console.print(
+            f"\n[bold]{finding.owasp_id}[/] — {finding.category_name} "
+            f"([bold]{finding.severity.value}[/])"
+        )
+        for opt in advisor.draft_options(finding):
+            console.print(
+                f"  [cyan]{opt.key}[/]: {opt.title} ([dim]{opt.tradeoff}[/])\n"
+                f"     -> {opt.action_summary}"
+            )
+
+        choice = decision or typer.prompt(
+            "Human decision [A / B / ACCEPT_RISK]", default="A"
+        )
+        try:
+            recorded = advisor.record_decision(
+                run_key=run_key,
+                finding=finding,
+                decision=choice,
+                owner=owner,
+                note=note,
+            )
+        except ValueError as exc:
+            _die(str(exc))
+        console.print(
+            f"  [green]Recorded[/] '{recorded.decision}' by [bold]{recorded.owner}[/]"
+        )
+
+
+@app.command()
+def brief(
+    results: Annotated[
+        Path,
+        typer.Argument(
+            exists=True,
+            dir_okay=False,
+            help="A promptstrike-results-*.json file from a previous scan.",
+        ),
+    ],
+    out: Annotated[
+        Path | None,
+        typer.Option("--out", "-o", help="Optional HTML output path for the brief."),
+    ] = None,
+    db_path: Annotated[
+        Path,
+        typer.Option("--db", help="SQLite audit DB for human decisions."),
+    ] = DEFAULT_DECISIONS_DB,
+) -> None:
+    """Generate a 1-page C-level readiness brief from scan results + human decisions."""
+    try:
+        run = load_scan_run(results)
+        triaged = _triage_run(run)
+    except _SCAN_ERRORS as exc:
+        _die(str(exc))
+
+    store = DecisionStore(db_path)
+    translator = ExecutiveTranslatorAgent(store)
+    summary = translator.generate(
+        run_key=results.stem, target=run.target, findings=triaged
+    )
+    console.print(translator.render_markdown(summary))
+    if out is not None:
+        out.parent.mkdir(parents=True, exist_ok=True)
+        out.write_text(translator.render_html(summary), encoding="utf-8")
+        console.print(f"\nHTML brief written to [cyan]{out}[/]")
 
 
 @app.command()
