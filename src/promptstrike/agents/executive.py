@@ -79,6 +79,7 @@ class ExecutiveTranslatorAgent:
         findings: list[TriagedFinding],
         decisions: dict[str, object],
     ) -> str:
+        """Compute the release readiness verdict from findings and human decisions."""
         if not findings:
             return "READY TO SHIP"
         unresolved = [f for f in findings if f.probe_id not in decisions]
@@ -92,8 +93,9 @@ class ExecutiveTranslatorAgent:
         return "READY TO VERIFY (PATCH APPROVED)"
 
     def _summarize_impact(self, findings: list[TriagedFinding]) -> str:
+        """Summarize the highest-priority business impact in plain English."""
         if not findings:
-            return "No confirmed OWASP LLM Top 10 weaknesses were detected in this scan."
+            return "No confirmed OWASP LLM Top 10 weaknesses were found in this scan."
         top = findings[0]
         return (
             f"{len(findings)} confirmed AI security finding(s) detected, led by "
@@ -136,7 +138,8 @@ class ExecutiveTranslatorAgent:
         return (
             "<!doctype html><html><head><meta charset='utf-8'>"
             f"<title>PromptStrike Brief — {html.escape(brief.run_key)}</title>"
-            "<style>body{font-family:system-ui,sans-serif;max-width:880px;margin:40px auto;"
+            "<style>body{font-family:system-ui,sans-serif;max-width:880px;"
+            "margin:40px auto;"
             "padding:0 20px;color:#111214;background:#f5f4f0}table{width:100%;"
             "border-collapse:collapse;background:#fff}th,td{padding:10px 12px;"
             "border:1px solid #dad7ce;text-align:left}</style></head><body>"

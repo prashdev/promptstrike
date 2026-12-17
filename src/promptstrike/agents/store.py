@@ -11,6 +11,7 @@ DEFAULT_DECISIONS_DB = Path(".promptstrike") / "decisions.db"
 
 
 def _utc_now() -> str:
+    """Return the current UTC timestamp in ISO-8601 format."""
     return datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
@@ -37,11 +38,13 @@ class DecisionStore:
         self._init_schema()
 
     def _connect(self) -> sqlite3.Connection:
+        """Open a SQLite connection with row access by column name."""
         conn = sqlite3.connect(str(self.db_path))
         conn.row_factory = sqlite3.Row
         return conn
 
     def _init_schema(self) -> None:
+        """Create the human_decisions table if it does not exist."""
         with self._connect() as conn:
             conn.execute(
                 """

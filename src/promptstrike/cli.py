@@ -406,7 +406,7 @@ def advise(
         str | None,
         typer.Option(
             "--decision",
-            help="Non-interactive human decision for all findings (A, B, or ACCEPT_RISK).",
+            help="Non-interactive human decision (A, B, or ACCEPT_RISK).",
         ),
     ] = None,
     owner: Annotated[
@@ -495,7 +495,9 @@ def brief(
     store = DecisionStore(db_path)
     translator = ExecutiveTranslatorAgent(store)
     summary = translator.generate(
-        run_key=results.stem, target=run.target, findings=triaged
+        run_key=results.stem,
+        target=run.target,
+        findings=triaged,
     )
     console.print(translator.render_markdown(summary))
     if out is not None:

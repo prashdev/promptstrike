@@ -32,7 +32,10 @@ class FixAdvisorAgent:
         primary_fix = (
             finding.remediation[0]
             if finding.remediation
-            else f"Apply architectural control for {finding.owasp_id} ({finding.category_name})."
+            else (
+                f"Apply architectural control for {finding.owasp_id} "
+                f"({finding.category_name})."
+            )
         )
         secondary_fix = (
             finding.remediation[1]
@@ -57,7 +60,9 @@ class FixAdvisorAgent:
                 key="ACCEPT_RISK",
                 title="Reject patch & document accepted business risk",
                 tradeoff="Requires explicit human sign-off; finding remains open.",
-                action_summary="No code change; log risk acceptance for leadership review.",
+                action_summary=(
+                    "No code change; log risk acceptance for leadership review."
+                ),
             ),
         ]
 
@@ -73,9 +78,8 @@ class FixAdvisorAgent:
         """Validate and persist a human decision for ``finding``."""
         normalized = decision.strip().upper()
         if normalized not in VALID_DECISIONS:
-            raise ValueError(
-                f"Invalid decision '{decision}'. Expected one of {sorted(VALID_DECISIONS)}."
-            )
+            opts = sorted(VALID_DECISIONS)
+            raise ValueError(f"Invalid decision '{decision}'. Expected one of {opts}.")
         return self.store.record(
             run_key=run_key,
             probe_id=finding.probe_id,

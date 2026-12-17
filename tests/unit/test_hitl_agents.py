@@ -48,7 +48,9 @@ def test_advisor_and_executive_brief_flow(tmp_path: Path) -> None:
 
     # Before human review, release is blocked
     blocked = translator.generate(
-        run_key="demo-run", target="mock-bot", findings=[finding]
+        run_key="demo-run",
+        target="mock-bot",
+        findings=[finding],
     )
     assert blocked.verdict == "BLOCKED (PENDING HUMAN REVIEW)"
 
@@ -64,7 +66,9 @@ def test_advisor_and_executive_brief_flow(tmp_path: Path) -> None:
     )
 
     ready = translator.generate(
-        run_key="demo-run", target="mock-bot", findings=[finding]
+        run_key="demo-run",
+        target="mock-bot",
+        findings=[finding],
     )
     assert ready.verdict == "READY TO VERIFY (PATCH APPROVED)"
     html_out = translator.render_html(ready)
