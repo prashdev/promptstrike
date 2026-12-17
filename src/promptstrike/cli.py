@@ -411,7 +411,10 @@ def advise(
     ] = None,
     owner: Annotated[
         str,
-        typer.Option("--owner", help="Human decision owner recorded in the audit log."),
+        typer.Option(
+            "--owner",
+            help="Human decision owner recorded in the audit log.",
+        ),
     ] = "security-lead",
     note: Annotated[
         str,

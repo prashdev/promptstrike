@@ -21,7 +21,7 @@ class RemediationOption:
 
 
 class FixAdvisorAgent:
-    """Generates concrete fix options and records explicit human sign-off."""
+    """Generate concrete fix options and record explicit human sign-off."""
 
     def __init__(self, store: DecisionStore) -> None:
         """Initialize the Fix Advisor Agent with a ``DecisionStore``."""

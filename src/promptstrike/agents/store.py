@@ -29,7 +29,7 @@ class HumanDecision:
 
 
 class DecisionStore:
-    """Persists human-approved fix and risk-acceptance decisions in SQLite."""
+    """Persist human-approved fix and risk-acceptance decisions in SQLite."""
 
     def __init__(self, db_path: Path = DEFAULT_DECISIONS_DB) -> None:
         """Initialize the SQLite decision store at ``db_path``."""

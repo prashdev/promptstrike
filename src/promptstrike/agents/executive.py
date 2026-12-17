@@ -24,7 +24,7 @@ class BriefFindingRow:
 
 @dataclass(frozen=True)
 class ReadinessBrief:
-    """1-page executive readiness summary for a scanned target."""
+    """One-page executive readiness summary for a scanned target."""
 
     run_key: str
     target: str
@@ -34,7 +34,7 @@ class ReadinessBrief:
 
 
 class ExecutiveTranslatorAgent:
-    """Combines triaged findings with human decisions into a readiness brief."""
+    """Combine triaged findings with human decisions into a readiness brief."""
 
     def __init__(self, store: DecisionStore) -> None:
         """Initialize the Executive Translator Agent with a ``DecisionStore``."""
